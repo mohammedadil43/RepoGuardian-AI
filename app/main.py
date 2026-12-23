@@ -1,10 +1,18 @@
 
+from pathlib import Path
+from dotenv import load_dotenv
+
+# Load environment before importing routes
+ROOT_DIR = Path(__file__).resolve().parents[1]
+load_dotenv(ROOT_DIR / ".env")
+
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
-from app.routes import router as task_router
 from fastapi import FastAPI
-from app.services.recovery import recover_interrupted_tasks
+
 from app.core.database import init_db
+from app.services.recovery import recover_interrupted_tasks
+from app.routes import router as task_router
 
 
 @asynccontextmanager
@@ -23,7 +31,9 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan
 )
+
 app.include_router(task_router)
+
 
 @app.get("/")
 def home():

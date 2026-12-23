@@ -1,7 +1,7 @@
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-
+from app.integrations.sonarqube import SonarQubeClient
 from app.core.database import get_db
 from app.models import Task
 from app.schemas import TaskCreate, TaskUpdate, TaskResponse
@@ -75,3 +75,27 @@ def run_task(task_id: int, db: Session = Depends(get_db)):
 
     return task
 
+
+
+@router.get("/sonar/quality-gate", tags=["SonarQube"])
+def sonar_quality_gate():
+    try:
+        client = SonarQubeClient()
+        return client.get_quality_gate()
+    except Exception as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"SonarQube request failed: {str(exc)}"
+        )
+
+
+@router.get("/sonar/issues", tags=["SonarQube"])
+def sonar_issues():
+    try:
+        client = SonarQubeClient()
+        return client.get_issues()
+    except Exception as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"SonarQube request failed: {str(exc)}"
+        )
